@@ -1,6 +1,6 @@
 # Retro Perceptual CRT (shaders for RetroArch)
 
-Three hypothetical TVs, one per type of phosphor mask, each with the colors that type of TV is remembered for. The mask is drawn in whole pixels of your screen (3 pixels per triad), so it never beats against the pixel grid: no moiré, at any resolution. Values come from the research behind [Retro Perceptual](https://github.com/KALAVER084/Retro-Perceptual), a Windows CRT simulator.
+Three hypothetical TVs, one per type of phosphor mask, each with the colors that type of TV is remembered for. The mask is drawn in whole pixels of your screen (3 pixels per triad), so it never beats against the pixel grid: no moiré, at any resolution. Values come from the [research](https://github.com/KALAVER084/Retro-Perceptual/tree/main/research) behind [Retro Perceptual](https://github.com/KALAVER084/Retro-Perceptual), a Windows CRT simulator.
 
 The shaders follow the same process as [Retro Perceptual](https://github.com/KALAVER084/Retro-Perceptual), a Windows CRT simulator built on libretro cores, in a simpler form: the console's picture becomes an NTSC signal, goes through the cable and the TV's decoder, and lights the tube's phosphors through the beam and the mask. The app goes further (each console's own signal, many more TVs and monitors, a beam that draws line by line), and its [technical document](https://github.com/KALAVER084/Retro-Perceptual/blob/main/docs/technical.md) explains each step with its sources.
 
@@ -111,6 +111,8 @@ RetroArch does not tell the shader which console is running, so the color subcar
 
 ## Data and sources
 
+The full research record, with every value and its source, is in the Retro Perceptual repository: [CRT picture chain record](https://github.com/KALAVER084/Retro-Perceptual/blob/main/research/CRT-picture-chain-record.md) (also as PDF in the same [research folder](https://github.com/KALAVER084/Retro-Perceptual/tree/main/research)). The values this pack uses:
+
 | Value | Source |
 |---|---|
 | CT-100 phosphors (zinc phosphate red, willemite green, zinc sulfide blue) | RCA, "Phosphors for Cathode-Ray Tubes", TPM-1508A, 1961 |
@@ -130,6 +132,7 @@ Other projects that also follow the signal from the console to the tube, or stud
 
 - [Lola Retro](https://github.com/zoran123456/lola-retro) by zoran123456: a CRT shader for RetroArch (with versions for Amiberry and 86Box) that simulates the whole chain, from the console's video encoder through the cable, the TV decoder, the beam and the mask to the glass, with presets for each system and TV.
 - [crt-beans](https://forums.libretro.com/t/crt-beans-feedback-and-updates/44500): a CRT shader in RetroArch's slang-shaders collection, whose NTSC presets encode the picture into a composite signal and decode it as a TV would.
+- [VCRT](https://github.com/oldpainless1234/Oldpainless-CRT-Shaders) by Oldpainless: a 23-pass slang chain that models the tube from the video amplifier and its beam limiter to the glass (beam spot, high-tension sag, phosphor afterglow, mask drawn on your panel's sub-pixels), with presets for Nanao and Eizo arcade monitors and a Sony KV-32XBR48, built for 4K screens.
 - [Scanline Classic](https://github.com/anikom15/scanline-classic) by anikom15: a signal-processing and CRT shader package for RetroArch with RGB, S-Video, composite and RF.
 - [PlainOldPants's shaders and presets](https://forums.libretro.com/t/plainoldpantss-shader-presets/45498): NTSC shaders that aim for each console's real video signal and colors. Retro Perceptual uses his colorimeter measurements of a 1989 RCA ColorTrak.
 - [gamutthingy](https://github.com/ChthonVII/gamutthingy) and [chthons_color_correction](https://github.com/ChthonVII/chthons_color_correction) by ChthonVII: CRT color conversion done carefully, as a LUT generator and as a shader.
