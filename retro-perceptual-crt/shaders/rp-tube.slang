@@ -14,11 +14,15 @@ layout(push_constant) uniform Push
 	float RP_TV;
 	float RP_WIRES;
 	float RP_MASK;
+	float RP_PHOSPHOR;
+	float RP_MASKSIZE;
 } params;
 
 #pragma parameter RP_TV "TV: 0 dots CT-100 | 1 slots 1084S | 2 grille Trinitron" 2.0 0.0 2.0 1.0
 #pragma parameter RP_WIRES "Trinitron damper wires" 1.0 0.0 1.0 1.0
 #pragma parameter RP_MASK "Phosphor mask" 1.0 0.0 1.0 1.0
+#pragma parameter RP_PHOSPHOR "Phosphors: 0 TV's own | 1 CT-100 (1954) | 2 SMPTE C 9300K" 0.0 0.0 2.0 1.0
+#pragma parameter RP_MASKSIZE "Mask size: 0 auto | 1 triad 3 px | 2 triad 6 px (4K)" 0.0 0.0 2.0 1.0
 
 layout(std140, set = 0, binding = 0) uniform UBO
 {
@@ -95,11 +99,18 @@ void main()
 		light += exp(-dy * dy / (2.0 * sv * sv)) / (sv * 2.5066283) * acc;
 	}
 
-	vec3 c = max((tv == 0 ? TUBE_CT100 : TUBE_9300) * light, 0.0);
+	// phosphors and white: each TV's own, or those of another TV (the mask and the decoder stay the TV's own)
+	int ph = int(params.RP_PHOSPHOR + 0.5);
+	bool ct100 = ph == 1 || (ph == 0 && tv == 0);
+	vec3 c = max((ct100 ? TUBE_CT100 : TUBE_9300) * light, 0.0);
 
 	if (params.RP_MASK > 0.5)
 	{
-		vec2 p = floor(vTexCoord * params.OutputSize.xy);         // whole pixels of your screen
+		// whole pixels of your screen. Mask size 2 draws each mask pixel as 2 x 2 (a 6-pixel triad), so the mask keeps
+		// a tube's size on dense screens; auto uses it from 1800 lines up (4K), where 3 pixels would be too fine to see.
+		int ms = int(params.RP_MASKSIZE + 0.5);
+		float sc = (ms == 2 || (ms == 0 && params.OutputSize.y >= 1800.0)) ? 2.0 : 1.0;
+		vec2 p = floor(floor(vTexCoord * params.OutputSize.xy) / sc);
 		vec3 h; float v = 1.0, norm, peak;
 		if (tv == 0)
 		{

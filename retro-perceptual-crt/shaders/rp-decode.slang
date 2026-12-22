@@ -64,6 +64,9 @@ const float KTAKE[49] = float[49](0, 0, -2.29933527e-30, -9.46197495e-28, 1.2715
 const float KTRAP[49] = float[49](5.96537053e-05, -3.55800935e-19, -0.000203724716, -1.77407695e-19, 0.00062526895, -3.09384317e-18, -0.00172467333, -2.02376905e-18, 0.00427527126, -1.74273641e-17, -0.00952439389, -1.33892311e-17, 0.0190689976, -6.35082324e-17, -0.0343111459, 2.4367927e-17, 0.0554829349, -2.90540541e-17, -0.080630708, 2.85909228e-17, 0.105307272, -2.12395708e-17, -0.123604163, 7.87784874e-18, 0.130384113, 7.87784874e-18, -0.123604163, -2.12395708e-17, 0.105307272, 2.85909228e-17, -0.080630708, -2.90540541e-17, 0.0554829349, 2.4367927e-17, -0.0343111459, -6.35082324e-17, 0.0190689976, -1.33892311e-17, -0.00952439389, -1.74273641e-17, 0.00427527126, -2.02376905e-18, -0.00172467333, -3.09384317e-18, 0.00062526895, -1.77407695e-19, -0.000203724716, -3.55800935e-19, 5.96537053e-05);
 // RF noise per sample, so that after the 4.2 MHz channel its rms is the chosen one: sum(k) / sqrt(sum(k^2))
 const float NOISE_SCALE = 1.16397885;
+// Reach of each kernel: 5 standard deviations of its Gaussian (what lies beyond weighs under 3e-7 of the total,
+// invisible), so each loop reads only the samples that count. The trap needs the full 24.
+const int R42 = 3, RTAKE = 10, R08 = 12, R15 = 7, R05 = 19, RTRAP = 24;
 
 int N() { return int(params.OutputSize.x + 0.5); }
 int ROWS() { return int(params.SourceSize.y + 0.5); }
@@ -92,7 +95,8 @@ void main()
 	// I at 123 deg and Q at 33 deg of the (U, V) plane
 	vec2 eI = vec2(-0.544639, 0.838671), eQ = vec2(0.838671, 0.544639);
 	vec3 acc = vec3(0.0);
-	for (int j = -R; j <= R; j++)
+	int rd = cable == 0 ? R42 : (iq ? R05 : R08);                    // the widest kernel this cable uses
+	for (int j = -rd; j <= rd; j++)
 	{
 		float gY = K42[j + R], g1 = iq ? K15[j + R] : K08[j + R], g2 = iq ? K05[j + R] : K08[j + R];
 		vec3 s = at(k + j, row).xyz;

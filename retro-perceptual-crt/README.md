@@ -1,6 +1,6 @@
 # Retro Perceptual CRT (shaders for RetroArch)
 
-Three hypothetical TVs, one per type of phosphor mask, each with the colors that type of TV is remembered for. The mask is drawn in whole pixels of your screen (3 pixels per triad), so it never beats against the pixel grid: no moiré, at any resolution. Values come from the research behind [Retro Perceptual](https://github.com/KALAVER084/Retro-Perceptual), a Windows CRT simulator.
+Three hypothetical TVs, one per type of phosphor mask, each with the colors that type of TV is remembered for. The mask is drawn in whole pixels of your screen (3 pixels per triad, 6 on 4K screens), so it never beats against the pixel grid: no moiré, at any resolution. Values come from the [research](https://github.com/KALAVER084/Retro-Perceptual/tree/main/research) behind [Retro Perceptual](https://github.com/KALAVER084/Retro-Perceptual), a Windows CRT simulator.
 
 The shaders follow the same process as [Retro Perceptual](https://github.com/KALAVER084/Retro-Perceptual), a Windows CRT simulator built on libretro cores, in a simpler form: the console's picture becomes an NTSC signal, goes through the cable and the TV's decoder, and lights the tube's phosphors through the beam and the mask. The app goes further (each console's own signal, many more TVs and monitors, a beam that draws line by line), and its [technical document](https://github.com/KALAVER084/Retro-Perceptual/blob/main/docs/technical.md) explains each step with its sources.
 
@@ -30,7 +30,7 @@ History sources: [Early Television Museum, CT-100](https://www.earlytelevision.o
 
 A real tube's mask has a fixed pitch in millimetres (0.42 mm between the slots of a 1084S, for example). On a modern screen that pitch falls on fractions of a pixel, so the mask and the screen's pixels drift in and out of step, and the picture fills with moiré: broad bands of light and dark, or of color, that were never on the tube.
 
-These are hypothetical tubes built the other way round: every triad is exactly 3 pixels of your screen, so each phosphor lands on whole pixels and the pattern repeats in step with the screen. That holds at any screen resolution and any scaling of the game: the mask follows your screen, not the game.
+These are hypothetical tubes built the other way round: every triad is exactly 3 pixels of your screen (6 on 4K screens, see below), so each phosphor lands on whole pixels and the pattern repeats in step with the screen. That holds at any screen resolution and any scaling of the game: the mask follows your screen, not the game.
 
 - **Grille:** one phosphor stripe per pixel, red, green and blue. Each stripe covers 60 % of its third of the triad (the 3:2 ratio of the makers' patents); at this size the stripe fills its pixel, with the light that 60 % lets through.
 - **Slots:** the same three stripes, cut by bridges every 6 rows that take 20 % of the height, shifted half a slot on every other triad: the "bricks".
@@ -38,7 +38,7 @@ These are hypothetical tubes built the other way round: every triad is exactly 3
 
 The mask concentrates the light without losing it: its average over a triad is the light of the picture without a mask. Where the concentrated light would not fit in your screen's maximum, the mask loses contrast instead of clipping, so pure white shows almost no mask.
 
-What this costs: the triad's size is set by your screen's pixels, not by a real tube. Three pixels are about 0.9 mm on a 27-inch 1080p monitor, 0.7 mm at 1440p and 0.47 mm at 4K, so the mask looks coarser on low-density screens and finer on dense ones. Scaling a screenshot brings the moiré back, so look at screenshots at 100 %.
+What this costs: the triad's size is set by your screen's pixels, not by a real tube. Three pixels are about 0.9 mm on a 27-inch 1080p monitor and 0.7 mm at 1440p, but only 0.47 mm at 4K, too fine to see from a normal distance. So from 1800 lines up the mask doubles by default: each mask pixel becomes 2 × 2, a 6-pixel triad of about 0.95 mm on a 27-inch 4K monitor, still in whole pixels and still free of moiré. The Mask size parameter overrides this. Scaling a screenshot brings the moiré back, so look at screenshots at 100 %.
 
 ## Cables
 
@@ -56,6 +56,8 @@ What this costs: the triad's size is set by your screen's pixels, not by a real 
 | RF snow | 0 good (35 dB, default), 1 noticeable (29 dB), 2 distant channel (25 dB) |
 | Trinitron damper wires | on / off |
 | Phosphor mask | on / off |
+| Phosphors | 0 the TV's own, 1 RCA CT-100 (1954: early P22, illuminant C white), 2 SMPTE C with 9300 K white (the 1084S and the Trinitron). Only the phosphors and the white change; the mask and the decoder stay the TV's own. |
+| Mask size | 0 auto (a 6-pixel triad from 1800 lines up, 3 pixels below), 1 always 3 pixels, 2 always 6 pixels (each mask pixel drawn as 2 × 2) |
 
 ## Installation
 
@@ -79,6 +81,8 @@ RetroArch does not tell the shader which console is running, so the color subcar
 
 ## Data and sources
 
+The full research record, with every value and its source, is in the Retro Perceptual repository: [CRT picture chain record](https://github.com/KALAVER084/Retro-Perceptual/blob/main/research/CRT-picture-chain-record.md) (also as PDF in the same [research folder](https://github.com/KALAVER084/Retro-Perceptual/tree/main/research)). The values this pack uses:
+
 | Value | Source |
 |---|---|
 | CT-100 phosphors (zinc phosphate red, willemite green, zinc sulfide blue) | RCA, "Phosphors for Cathode-Ray Tubes", TPM-1508A, 1961 |
@@ -90,7 +94,7 @@ RetroArch does not tell the shader which console is running, so the color subcar
 | Damper wires 25 µm, at 1/3 and 2/3 of the height | Sony CTV-25 service manual; US5382871 |
 | Snow levels (35, 29 and 25 dB RF; video = RF - 4 dB) | TASO picture-quality grades; Jerrold CATV handbook |
 
-Approximations: Gaussian filters with the stated -3 dB bandwidths; the mask sizes (3 pixels per triad, 2 × 2 dots, slots 6 pixels tall) are chosen for the screen, not measured.
+Approximations: Gaussian filters with the stated -3 dB bandwidths; the mask sizes (3 pixels per triad, 2 × 2 dots, slots 6 pixels tall, all doubled on 4K screens) are chosen for the screen, not measured.
 
 ## Related projects
 
@@ -98,6 +102,7 @@ Other projects that also follow the signal from the console to the tube, or stud
 
 - [Lola Retro](https://github.com/zoran123456/lola-retro) by zoran123456: a CRT shader for RetroArch (with versions for Amiberry and 86Box) that simulates the whole chain, from the console's video encoder through the cable, the TV decoder, the beam and the mask to the glass, with presets for each system and TV.
 - [crt-beans](https://forums.libretro.com/t/crt-beans-feedback-and-updates/44500): a CRT shader in RetroArch's slang-shaders collection, whose NTSC presets encode the picture into a composite signal and decode it as a TV would.
+- [VCRT](https://github.com/oldpainless1234/Oldpainless-CRT-Shaders) by Oldpainless: a 23-pass slang chain that models the tube from the video amplifier and its beam limiter to the glass (beam spot, high-tension sag, phosphor afterglow, mask drawn on your panel's sub-pixels), with presets for Nanao and Eizo arcade monitors and a Sony KV-32XBR48, built for 4K screens.
 - [Scanline Classic](https://github.com/anikom15/scanline-classic) by anikom15: a signal-processing and CRT shader package for RetroArch with RGB, S-Video, composite and RF.
 - [PlainOldPants's shaders and presets](https://forums.libretro.com/t/plainoldpantss-shader-presets/45498): NTSC shaders that aim for each console's real video signal and colors. Retro Perceptual uses his colorimeter measurements of a 1989 RCA ColorTrak.
 - [gamutthingy](https://github.com/ChthonVII/gamutthingy) and [chthons_color_correction](https://github.com/ChthonVII/chthons_color_correction) by ChthonVII: CRT color conversion done carefully, as a LUT generator and as a shader.
